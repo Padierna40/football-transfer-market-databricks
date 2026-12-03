@@ -1,0 +1,334 @@
+{
+  "datasets": [
+    {
+      "name": "98280777",
+      "displayName": "Untitled dataset",
+      "queryLines": [
+        "SELECT CASE WHEN national_team_players >= 15 THEN '1. 15+ internationals'\n",
+        "            WHEN national_team_players >= 6  THEN '2. 6-14 internationals'\n",
+        "            ELSE '3. 0-5 internationals' END     AS internationals_group,\n",
+        "       COUNT(*)                                   AS clubs,\n",
+        "       ROUND(AVG(net_transfer_eur_m), 1)          AS avg_net_transfer_eur_m,\n",
+        "       ROUND(SUM(net_transfer_eur_m), 1)          AS total_net_transfer_eur_m,\n",
+        "       array_join(sort_array(collect_list(name)), ', ') AS clubs_in_group\n",
+        "FROM football.leagues.clubs_final\n",
+        "WHERE domestic_competition_id = 'ES1'\n",
+        "GROUP BY 1\n",
+        "ORDER BY 1"
+      ]
+    },
+    {
+      "name": "0f1f0433",
+      "displayName": "Untitled dataset",
+      "queryLines": [
+        "SELECT CASE WHEN national_team_players >= 15 THEN '1. 15+ internationals'\n",
+        "            WHEN national_team_players >= 6  THEN '2. 6-14 internationals'\n",
+        "            ELSE '3. 0-5 internationals' END     AS internationals_group,\n",
+        "       COUNT(*)                                   AS clubs,\n",
+        "       ROUND(AVG(net_transfer_eur_m), 1)          AS avg_net_transfer_eur_m,\n",
+        "       ROUND(SUM(net_transfer_eur_m), 1)          AS total_net_transfer_eur_m,\n",
+        "       array_join(sort_array(collect_list(name)), ', ') AS clubs_in_group\n",
+        "FROM football.leagues.clubs_final\n",
+        "WHERE domestic_competition_id = 'ES1'\n",
+        "GROUP BY 1\n",
+        "ORDER BY 1"
+      ]
+    },
+    {
+      "name": "4fc96ef3",
+      "displayName": "Untitled dataset",
+      "queryLines": [
+        "WITH league_foreigners AS (\n",
+        "  SELECT league_label,\n",
+        "         ROUND(AVG(foreigners_percentage), 1) AS avg_foreigners_pct,\n",
+        "         ROUND(AVG(national_team_players), 1) AS avg_national_team_players\n",
+        "  FROM football.leagues.clubs_final\n",
+        "  GROUP BY league_label\n",
+        ")\n",
+        "SELECT RANK() OVER (ORDER BY avg_foreigners_pct DESC) AS rank_foreigners,\n",
+        "       league_label,\n",
+        "       avg_foreigners_pct,\n",
+        "       avg_national_team_players\n",
+        "FROM league_foreigners\n",
+        "ORDER BY rank_foreigners"
+      ]
+    },
+    {
+      "name": "a3a9175f",
+      "displayName": "Untitled dataset",
+      "queryLines": [
+        "SELECT league_label,\n",
+        "       confederation,\n",
+        "       COUNT(*)                          AS clubs,\n",
+        "       ROUND(SUM(net_transfer_eur_m), 1) AS net_transfer_eur_m,\n",
+        "       CASE WHEN SUM(net_transfer_eur_m) < 0 THEN 'Net buyer'\n",
+        "            WHEN SUM(net_transfer_eur_m) > 0 THEN 'Net seller'\n",
+        "            ELSE 'Balanced' END          AS market_role\n",
+        "FROM football.leagues.clubs_final\n",
+        "GROUP BY league_label, confederation\n",
+        "ORDER BY net_transfer_eur_m"
+      ]
+    },
+    {
+      "name": "a77e9525",
+      "displayName": "Untitled dataset",
+      "queryLines": [
+        "WITH league_foreigners AS (\n",
+        "  SELECT league_label,\n",
+        "         confederation,\n",
+        "         ROUND(AVG(foreigners_percentage), 1) AS avg_foreigners_pct,\n",
+        "         ROUND(AVG(national_team_players), 1) AS avg_national_team_players\n",
+        "  FROM football.leagues.clubs_final\n",
+        "  GROUP BY league_label, confederation\n",
+        ")\n",
+        "SELECT RANK() OVER (ORDER BY avg_foreigners_pct DESC) AS rank_foreigners,\n",
+        "       league_label,\n",
+        "       confederation,\n",
+        "       avg_foreigners_pct,\n",
+        "       avg_national_team_players\n",
+        "FROM league_foreigners\n",
+        "ORDER BY rank_foreigners"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "8198314e",
+      "displayName": "Untitled Page",
+      "layout": [
+        {
+          "widget": {
+            "name": "ca3137d2",
+            "queries": [
+              {
+                "name": "f233467f867d4a738d144505102910bc",
+                "query": {
+                  "datasetName": "98280777",
+                  "fields": [
+                    {
+                      "name": "internationals_group",
+                      "expression": "`internationals_group`"
+                    },
+                    {
+                      "name": "column_82356633418",
+                      "expression": "SUM(`avg_net_transfer_eur_m`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 0,
+              "viz_spec": {
+                "display_name": "Q3",
+                "viz_type": "CHART",
+                "serialized_options": "{\"isAggregationOn\":true,\"series\":{\"error_y\":{\"type\":\"data\",\"visible\":true},\"stacking\":null},\"coefficient\":1,\"yAxis\":[{\"type\":\"-\"},{\"opposite\":true,\"type\":\"-\"}],\"columnConfigurationMap\":{\"x\":{\"column\":\"internationals_group\",\"id\":\"column_82356633416\"},\"y\":[{\"column\":\"avg_net_transfer_eur_m\",\"id\":\"column_82356633418\",\"transform\":\"SUM\"}]},\"alignYAxesAtZero\":true,\"direction\":{\"type\":\"counterclockwise\"},\"swappedAxes\":false,\"percentFormat\":\"0[.]00%\",\"textFormat\":\"\",\"legend\":{\"traceorder\":\"normal\"},\"globalSeriesType\":\"pie\",\"version\":2,\"sizemode\":\"diameter\",\"seriesOptions\":{\"avg_net_transfer_eur_m\":{\"type\":\"pie\",\"yAxis\":0},\"column_82356633418\":{\"type\":\"pie\",\"yAxis\":0}},\"error_y\":{\"type\":\"data\",\"visible\":true},\"sortX\":true,\"showDataLabels\":true,\"missingValuesAsZero\":true,\"useAggregationsUi\":true,\"numberFormat\":\"0,0.[00000]\",\"dateTimeFormat\":\"DD/MM/YYYY HH:mm\",\"sortY\":true,\"valuesOptions\":{},\"xAxis\":{\"labels\":{\"enabled\":true},\"type\":\"-\"}}",
+                "query_name": "f233467f867d4a738d144505102910bc"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 13,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "88b3ee7c",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "a3a9175f",
+                  "fields": [
+                    {
+                      "name": "league_label",
+                      "expression": "`league_label`"
+                    },
+                    {
+                      "name": "sum(net_transfer_eur_m)",
+                      "expression": "SUM(`net_transfer_eur_m`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Q1",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "league_label",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(net_transfer_eur_m)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 8,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "421a1908",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "a77e9525",
+                  "fields": [
+                    {
+                      "name": "league_label",
+                      "expression": "`league_label`"
+                    },
+                    {
+                      "name": "sum(avg_foreigners_pct)",
+                      "expression": "SUM(`avg_foreigners_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Q2",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "mark": {
+                "layout": "layer"
+              },
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "league_label",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(avg_foreigners_pct)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 8,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "4a00027c",
+            "queries": [
+              {
+                "name": "dashboards/01f1ef1bd1f519449e3111ea8631a4a7/datasets/01f1ef1c1cc31b24be55745f6502f7bd_confederation",
+                "query": {
+                  "datasetName": "a3a9175f",
+                  "fields": [
+                    {
+                      "name": "confederation",
+                      "expression": "`confederation`"
+                    },
+                    {
+                      "name": "confederation_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1ef1bd1f519449e3111ea8631a4a7/datasets/01f1ef1f6b46191982e87916c313205b_confederation",
+                "query": {
+                  "datasetName": "a77e9525",
+                  "fields": [
+                    {
+                      "name": "confederation",
+                      "expression": "`confederation`"
+                    },
+                    {
+                      "name": "confederation_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "confederation",
+                    "queryName": "dashboards/01f1ef1bd1f519449e3111ea8631a4a7/datasets/01f1ef1c1cc31b24be55745f6502f7bd_confederation"
+                  },
+                  {
+                    "fieldName": "confederation",
+                    "queryName": "dashboards/01f1ef1bd1f519449e3111ea8631a4a7/datasets/01f1ef1f6b46191982e87916c313205b_confederation"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 4,
+            "height": 1
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
